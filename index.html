@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ember</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/collectibles.js"></script>
+  <script src="js/font.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    var LEVELS = [];
+    var levelFiles = [
+      'levels/level1.json',
+      'levels/level2.json',
+      'levels/level3.json',
+      'levels/level4.json',
+      'levels/level5.json',
+      'levels/level6.json',
+      'levels/level7.json',
+      'levels/level8.json',
+      'levels/level9.json',
+      'levels/level10.json',
+      'levels/level11.json',
+      'levels/level12.json',
+      'levels/level13.json',
+      'levels/level14.json',
+      'levels/level15.json'
+    ];
+    var loaded = 0;
+    for (var i = 0; i < levelFiles.length; i++) {
+      (function(index) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', levelFiles[index], true);
+        xhr.onload = function() {
+          if (xhr.status === 200) {
+            try { LEVELS[index] = JSON.parse(xhr.responseText); }
+            catch(e) { console.warn('Bad JSON in level ' + (index+1)); }
+          }
+          loaded++;
+          if (loaded === levelFiles.length) {
+            // Filter out undefined entries
+            var valid = [];
+            for (var j = 0; j < LEVELS.length; j++) {
+              if (LEVELS[j]) valid.push(LEVELS[j]);
+            }
+            LEVELS = valid;
+            console.log(LEVELS.length + ' levels loaded');
+            Game.init();
+          }
+        };
+        xhr.onerror = function() {
+          loaded++;
+          if (loaded === levelFiles.length) {
+            var valid = [];
+            for (var j = 0; j < LEVELS.length; j++) {
+              if (LEVELS[j]) valid.push(LEVELS[j]);
+            }
+            LEVELS = valid;
+            Game.init();
+          }
+        };
+        xhr.send();
+      })(i);
+    }
+  </script>
+</body>
+</html>
